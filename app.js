@@ -234,18 +234,18 @@ $('cityInput').addEventListener('input',()=>{
   closeResults(); if(q.length<2)return;
   timer=setTimeout(async()=>{
     try{
-      const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q));
+      const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=30&language=en&format=json&name='+encodeURIComponent(q));
       if(!res.ok)throw Error();
       const json=await res.json(); if(token!==searchToken)return;
       const box=$('results'); box.replaceChildren();
       for(const p of json.results||[]){
         const b=document.createElement('button'); b.type='button'; b.textContent=p.name;
-        const sub=document.createElement('small'); sub.textContent=[p.admin1,p.country].filter(Boolean).join(', '); b.append(sub);
+        const sub=document.createElement('small'); sub.textContent=[...new Set([p.admin2,p.admin1,p.country].filter(Boolean))].join(', '); b.append(sub);
         b.onclick=()=>choose(p); box.append(b);
       }
-      if(!box.children.length){const msg=document.createElement('small');msg.textContent='No cities found';msg.style.padding='10px';box.append(msg);}
+      if(!box.children.length){const msg=document.createElement('small');msg.textContent='No places found. Try a postal code or Local places.';msg.style.padding='10px';box.append(msg);}
       box.hidden=false; $('cityInput').setAttribute('aria-expanded','true');
-    }catch(e){ if(token===searchToken){$('status').textContent='City search is unavailable. Please try again.';} }
+    }catch(e){ if(token===searchToken){$('status').textContent='Place search is unavailable. Try Local places or try again.';} }
   },300);
 });
 $('cityInput').addEventListener('keydown',e=>{
@@ -260,6 +260,58 @@ $('results').addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeResults();$('cityInput').focus();}
 });
 document.addEventListener('click',e=>{if(!$('searchBox').contains(e.target))closeResults();});
+// Saved places stay in this browser. Coordinates are sent to the forecast API when used.
+const savedKey='cirrus.savedPlaces.v1';
+let savedPlaces=[];
+try {
+  const stored=JSON.parse(localStorage.getItem(savedKey)||'[]');
+  if(Array.isArray(stored))savedPlaces=stored.filter(p=>p&&typeof p.name==='string'&&
+    Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90&&Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180);
+} catch(e) {}
+function storePlaces() {
+  try {localStorage.setItem(savedKey,JSON.stringify(savedPlaces));return true;}
+  catch(e){return false;}
+}
+function samePlace(a,b) {
+  return Math.abs(a.latitude-b.latitude)<0.0001&&Math.abs(a.longitude-b.longitude)<0.0001;
+}
+function renderSavedPlaces() {
+  const box=$('savedPlaces');box.replaceChildren();
+  if(!savedPlaces.length) {
+    const empty=document.createElement('p');empty.textContent='No saved places yet.';box.append(empty);return;
+  }
+  for(const p of savedPlaces) {
+    const row=document.createElement('div');row.className='saved-place-row';
+    const open=document.createElement('button');open.type='button';open.textContent=p.name;
+    open.onclick=()=>{$('localPlacesDialog').close();choose(p);};
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+    remove.setAttribute('aria-label','Remove '+p.name);
+    remove.onclick=()=>{savedPlaces=savedPlaces.filter(x=>x!==p);storePlaces();renderSavedPlaces();};
+    row.append(open,remove);box.append(row);
+  }
+}
+$('localPlacesOpen').onclick=()=>{
+  closeResults();$('localPlacesStatus').textContent='';renderSavedPlaces();$('localPlacesDialog').showModal();
+};
+$('localPlacesClose').onclick=()=>$('localPlacesDialog').close();
+$('coordinateForm').onsubmit=e=>{
+  e.preventDefault();
+  const lat=Number($('coordinateLat').value),lon=Number($('coordinateLon').value);
+  if(!$('coordinateLat').value.trim()||!$('coordinateLon').value.trim()||
+    !Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180) {
+    $('localPlacesStatus').textContent='Enter a latitude from -90 to 90 and a longitude from -180 to 180.';return;
+  }
+  const name=$('coordinateName').value.trim()||lat.toFixed(3)+', '+lon.toFixed(3);
+  $('localPlacesDialog').close();choose({name,latitude:lat,longitude:lon});
+};
+$('saveCurrentPlace').onclick=()=>{
+  if(savedPlaces.some(p=>samePlace(p,selected))) {
+    $('localPlacesStatus').textContent='This place is already saved.';return;
+  }
+  savedPlaces.push({...selected});
+  const persisted=storePlaces();renderSavedPlaces();
+  $('localPlacesStatus').textContent=persisted?'Place saved in this browser.':'Place saved for this session only.';
+};
 async function resolveDevicePlace(coords) {
   const place={name:'My location',latitude:coords.latitude,longitude:coords.longitude};
   const params=new URLSearchParams({latitude:coords.latitude,longitude:coords.longitude,localityLanguage:'en'});
@@ -279,7 +331,7 @@ async function resolveDevicePlace(coords) {
   return place;
 }
 $('locate').onclick=()=>{
-  if(!navigator.geolocation){$('status').textContent='Location is unavailable in this browser. Search for a city instead.';return;}
+  if(!navigator.geolocation){$('status').textContent='Location is unavailable in this browser. Search for a town or village instead.';return;}
   $('locationDialog').showModal();
 };
 $('locationClose').onclick=$('locationCancel').onclick=()=>$('locationDialog').close();
@@ -292,7 +344,7 @@ $('locationConfirm').onclick=()=>{
     const place=await resolveDevicePlace(p.coords);
     if(attempt===locationAttempt)load(place);
   },()=>{
-    if(attempt===locationAttempt)$('status').textContent='Location access was unavailable. Search for a city instead.';
+    if(attempt===locationAttempt)$('status').textContent='Location access was unavailable. Search for a town or village instead.';
   },{timeout:10000});
 };
 load(selected);

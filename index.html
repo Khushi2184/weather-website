@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b2a">
   <title>Cirrus — Weather Studio</title>
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <header class="topbar">
@@ -17,11 +17,14 @@
       <div class="nav-actions">
         <div class="search" id="searchBox">
           <span class="search-icon" id="searchIcon"></span>
-          <input id="cityInput" type="search" placeholder="Search city..." autocomplete="off" aria-label="Search for a city" aria-controls="results" aria-expanded="false">
+          <input id="cityInput" type="search" placeholder="Town, village or PIN..." autocomplete="off" aria-label="Search for a town, village or postal code" aria-controls="results" aria-expanded="false">
           <div class="results" id="results" hidden></div>
         </div>
         <button class="locate explore-button" id="exploreButton" type="button" title="Explore local options" aria-label="Explore local options" aria-haspopup="dialog">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
+        </button>
+        <button class="locate local-places-button" id="localPlacesOpen" type="button" title="Local places and coordinates" aria-label="Local places and coordinates" aria-haspopup="dialog">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Local</span>
         </button>
         <button class="locate" id="locate" title="Use my location" aria-label="Use my location"></button>
         <button class="locate notice-toggle" id="noticeToggle" type="button" title="Weather notices" aria-label="Weather notices" aria-controls="noticePanel" aria-expanded="false">
@@ -189,6 +192,22 @@
     </section>
     <footer><span>Cirrus Weather Studio</span><span>Forecasts by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Air data by <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">CAMS</a> · Photos via Unsplash</span></footer>
   </main>
+  <dialog class="location-dialog" id="localPlacesDialog" aria-labelledby="localPlacesTitle">
+    <div class="section-head"><div><div class="kicker">LOCAL WEATHER</div><h2 id="localPlacesTitle">Local places</h2></div>
+      <button class="explore-close" id="localPlacesClose" type="button" aria-label="Close local places">×</button></div>
+    <p>Search by village, town or postal code. If a place is missing, enter its coordinates below.</p>
+    <form id="coordinateForm" class="coordinate-form">
+      <label>Place name <input id="coordinateName" maxlength="80" placeholder="My village"></label>
+      <div class="coordinate-row">
+        <label>Latitude <input id="coordinateLat" type="number" step="any" min="-90" max="90" required placeholder="28.61"></label>
+        <label>Longitude <input id="coordinateLon" type="number" step="any" min="-180" max="180" required placeholder="77.21"></label>
+      </div>
+      <button class="moon-reset" type="submit">Show weather here</button>
+    </form>
+    <div class="local-saved-head"><h3>Saved places</h3><button class="moon-reset" id="saveCurrentPlace" type="button">Save current place</button></div>
+    <div id="savedPlaces" class="saved-places" aria-live="polite"></div>
+    <p id="localPlacesStatus" role="status"></p>
+  </dialog>
   <dialog class="location-dialog" id="locationDialog" aria-labelledby="locationTitle">
     <div class="explore-header">
       <div><div class="kicker">LOCAL WEATHER</div><h2 id="locationTitle">Use your location</h2></div>
@@ -218,7 +237,7 @@
   <script src="notices.js?v=8"></script>
   <script src="uv.js?v=7"></script>
   <script src="moon.js?v=15"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
   <script src="explore.js?v=7"></script>
 </body>
 </html>

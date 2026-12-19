@@ -281,3 +281,17 @@ a{color:var(--accent)}
 .moon-phase-info h3{font-size:15px;margin:0 0 4px}
 .moon-phase-info p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
 @media(max-width:700px){.moon-cycle{grid-template-columns:repeat(4,minmax(0,1fr))}.moon-step{font-size:11px}}
+
+.coordinate-form{display:grid;gap:10px;margin-top:15px}
+.coordinate-form label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+.coordinate-form input{width:100%;min-width:0;background:#1b2a3d;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px}
+.coordinate-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.coordinate-form>button{justify-self:start}
+.local-saved-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;border-top:1px solid var(--border);padding-top:10px}
+.local-saved-head h3{font-size:15px;margin:0}
+.saved-place-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0}
+.saved-place-row button{border:1px solid var(--border);border-radius:8px;background:#26384b;padding:5px 8px}
+.saved-place-row button:first-child{text-align:left;flex:1;overflow-wrap:anywhere}
+.results{max-height:min(420px,60vh);overflow-y:auto}
+
+.local-places-button{width:auto;display:flex;align-items:center;gap:5px;padding:0 9px;font-size:12px}
