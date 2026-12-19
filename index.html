@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b2a">
   <title>Cirrus — Weather Studio</title>
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
   <header class="topbar">
@@ -41,6 +41,11 @@
   <main class="wrap">
     <section class="hero" id="hero" aria-label="Current weather">
       <div class="hero-photo" id="heroPhoto"></div>
+      <div class="live-sky" id="liveSky" aria-hidden="true">
+        <div class="sky-sun"></div><div class="sky-moon"></div><div class="sky-stars"></div>
+        <div class="sky-cloud sky-cloud-one"></div><div class="sky-cloud sky-cloud-two"></div>
+        <div class="sky-fog"></div>
+      </div>
       <div class="hero-shade"></div>
       <div class="particles" id="particles" aria-hidden="true"></div>
       <div class="hero-content">
@@ -49,10 +54,25 @@
         <div id="localDate" class="local-date">Loading local weather…</div>
         <div class="temperature" id="temperature">—°</div>
         <div class="feels" id="feels">Fetching forecast</div>
-        <a class="moon-jump" href="#moonTitle"><span aria-hidden="true">☾</span> View Moon cycle <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-tools">
+        <button class="motion-toggle" id="motionToggle" type="button" aria-label="Weather animation" aria-pressed="true" title="Pause weather animation">
+          <span class="switch-thumb" aria-hidden="true"></span>
+        </button>
+        <label class="effect-picker" title="Weather effects preview">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.5 4.5 0 0 0 0 9Z"/><path d="m9 21 2-3m4 3 2-3"/></svg>
+          <select class="effect-mode" id="effectMode" aria-label="Weather effects preview">
+            <option value="auto">Auto effects</option>
+            <option value="sun">Preview sun</option>
+            <option value="cloud">Preview clouds</option>
+            <option value="rain">Preview rain</option>
+            <option value="snow">Preview snow</option>
+            <option value="fog">Preview fog</option>
+            <option value="wind">Preview wind</option>
+          </select>
+        </label>
       </div>
       <div class="condition" id="condition"><span id="conditionIcon"></span><span id="conditionText">Loading</span></div>
-      <span class="photo-credit">Landscape imagery · Unsplash</span>
     </section>
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <section class="panel notice-panel notice-popover" aria-labelledby="noticeTitle" id="noticePanel" hidden>
@@ -190,7 +210,7 @@
       </div>
       <div class="allergy-note">Air pollution can irritate airways and worsen symptoms. Individual reactions vary. For persistent symptoms, speak with a healthcare professional. <a href="https://www.nhs.uk/conditions/allergies/" target="_blank" rel="noreferrer">NHS allergy information</a></div>
     </section>
-    <footer><span>Cirrus Weather Studio</span><span>Forecasts by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Air data by <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">CAMS</a> · Photos via Unsplash</span></footer>
+    <footer><span>Cirrus Weather Studio</span><span>Forecasts by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Air data by <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">CAMS</a></span></footer>
   </main>
   <dialog class="location-dialog" id="localPlacesDialog" aria-labelledby="localPlacesTitle">
     <div class="section-head"><div><div class="kicker">LOCAL WEATHER</div><h2 id="localPlacesTitle">Local places</h2></div>
@@ -237,7 +257,7 @@
   <script src="notices.js?v=8"></script>
   <script src="uv.js?v=7"></script>
   <script src="moon.js?v=15"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=16"></script>
   <script src="explore.js?v=7"></script>
 </body>
 </html>

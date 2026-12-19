@@ -90,24 +90,72 @@ function renderOutfit(c,h,i) {
   $('outfitIntro').textContent=mood+' in '+selected.name+' · Feels like '+temp(t)+'°'+unit;
   $('outfitItems').innerHTML=items.map(([ic,title,copy])=>`<div class="outfit-card"><span class="outfit-icon">${icon(ic)}</span><div><h3>${title}</h3><p>${copy}</p></div></div>`).join('');
 }
-function scene(code,day) {
+const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+let liveMotion=true;
+function updateMotionControl() {
+  $('hero').classList.toggle('motion-paused',!liveMotion);
+  $('hero').classList.toggle('motion-enabled',liveMotion);
+  $('motionToggle').setAttribute('aria-pressed',String(liveMotion));
+  $('motionToggle').title=liveMotion?'Pause weather animation':'Start weather animation';
+}
+$('motionToggle').onclick=()=>{liveMotion=!liveMotion;updateMotionControl();};
+const onMotionPreferenceChange=()=>{
+  liveMotion=!motionPreference.matches;updateMotionControl();
+};
+if(motionPreference.addEventListener)motionPreference.addEventListener('change',onMotionPreferenceChange);
+else if(motionPreference.addListener)motionPreference.addListener(onMotionPreferenceChange);
+updateMotionControl();
+const effectSamples={
+  sun:[0,true,5,0],cloud:[3,true,18,0],rain:[63,true,22,1],
+  snow:[73,true,14,1],fog:[45,true,4,0],wind:[2,true,42,0]
+};
+function refreshEffects() {
+  const mode=$('effectMode').value;
+  if(mode!=='auto'&&effectSamples[mode]) {scene(...effectSamples[mode]);return;}
+  const c=data?.current;
+  if(c)scene(c.weather_code,!!c.is_day,c.wind_speed_10m,c.precipitation);
+  else scene(...effectSamples.wind);
+}
+$('effectMode').onchange=refreshEffects;
+function scene(code,day,wind=0,precip=0) {
   const snowy=(code>=71&&code<=77)||code===85||code===86;
   const rainy=(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95;
+  const foggy=code===45||code===48;
+  const cloudy=(code>=2&&!foggy)||rainy||snowy;
+  const heavy=[55,57,65,67,75,77,82,86,99].includes(code)||Number(precip)>=1.5;
+  const speed=Math.max(0,Math.min(60,Number(wind)||0));
+  const sky=$('liveSky');
+  sky.className='live-sky'+(day?' sky-day':' sky-night')+
+    (cloudy?' sky-cloudy':'')+(foggy?' sky-foggy':'')+
+    (rainy?' sky-rainy':'')+(code>=95?' sky-storm':'')+
+    (!day&&!cloudy&&!foggy?' sky-clear-night':'');
+  sky.style.setProperty('--cloud-duration',Math.max(9,42-speed*.5)+'s');
   const photo=snowy?'snow':rainy?'rain':!day?'night':code>=2?'cloudy':'landscape';
   $('heroPhoto').style.backgroundImage=`url('assets/${photo}.jpg')`;
   $('heroPhoto').style.backgroundPosition=photo==='night'?'center 80%':'center 48%';
-  const p=$('particles'); p.className='particles'+(snowy?' snow':''); p.replaceChildren();
-  if(day && code>=1 && code<=3) {
-    p.classList.add('mist');
-    for(let i=0;i<3;i++) {
-      const w=document.createElement('i'); w.style.top=(12+i*23)+'%';
-      w.style.animationDelay=(-i*11)+'s'; p.append(w);
+  const p=$('particles');
+  p.className='particles'+(snowy?' snow':'');
+  p.replaceChildren();
+  p.style.setProperty('--wind-drift',(-15-speed*1.5)+'px');
+  if(rainy||snowy) {
+    const count=heavy?64:code>=51&&code<=57?18:36;
+    for(let i=0;i<count;i++) {
+      const el=document.createElement('i');
+      el.style.left=((i*37)%101)+'%';
+      el.style.animationDelay=(-(i%19)*.37)+'s';
+      el.style.animationDuration=(snowy?3+(i%5)*.65:Math.max(.55,1.2-speed*.007)+(i%5)*.09)+'s';
+      el.style.setProperty('--drop-size',(snowy?3+i%4:12+i%14)+'px');
+      p.append(el);
     }
-  }
-  if(rainy||snowy) for(let i=0;i<42;i++){
-    const el=document.createElement('i');
-    el.style.left=((i*37)%100)+'%'; el.style.animationDelay=(-(i%13)*.37)+'s';
-    el.style.animationDuration=(snowy?3+(i%5)*.5:.65+(i%5)*.12)+'s'; p.append(el);
+  } else if(speed>=20&&!foggy) {
+    for(let i=0;i<9;i++) {
+      const el=document.createElement('i');
+      el.className='wind-streak';
+      el.style.top=(12+i*9)+'%';
+      el.style.animationDelay=(-i*1.7)+'s';
+      el.style.animationDuration=Math.max(3,12-speed*.13)+'s';
+      p.append(el);
+    }
   }
 }
 function render() {
@@ -119,7 +167,7 @@ function render() {
   $('feels').textContent='Feels like '+temp(c.apparent_temperature)+'°'+unit+'  ·  '+c.relative_humidity_2m+'% humidity';
   $('conditionIcon').innerHTML=weatherIcon(c.weather_code,!!c.is_day);
   $('conditionText').textContent=description(c.weather_code);
-  scene(c.weather_code,!!c.is_day);
+  refreshEffects();
   let start=h.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13)); if(start<0)start=0;
   renderOutfit(c,h,start);
   uvUI.render(data,selected);
@@ -157,7 +205,7 @@ function render() {
 async function load(place) {
   const token=++request;
   pendingLoad=true;
-  $('status').textContent='Updating forecast…';
+  $('status').textContent=data?'Updating forecast…':'Loading forecast · effects preview';
   const params=new URLSearchParams({
     latitude:place.latitude,longitude:place.longitude,timezone:'auto',forecast_days:'7',
     current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m',
@@ -176,7 +224,7 @@ async function load(place) {
     updateNotices(place,result);
   }catch(e){
     if(token===request){
-      $('status').textContent='Could not load the forecast. Check your connection and try searching again.';
+      $('status').textContent='Forecast unavailable. Effects are in preview mode. Check your connection and try searching again.';
       markForecastStale();
     }
   }finally{
@@ -347,5 +395,6 @@ $('locationConfirm').onclick=()=>{
     if(attempt===locationAttempt)$('status').textContent='Location access was unavailable. Search for a town or village instead.';
   },{timeout:10000});
 };
+refreshEffects();
 load(selected);
 setInterval(()=>{ if(!pendingLoad) load(selected); }, 15*60*1000);
