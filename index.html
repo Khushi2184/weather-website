@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2a">
+  <title>Cirrus — Weather Studio</title>
+  <link rel="stylesheet" href="styles.css?v=13">
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav wrap">
+      <a class="brand" href="./" aria-label="Cirrus home">
+        <span class="brandmark" id="brandmark"></span>
+        <span class="wordmark">Cirrus<span class="brand-dot">.</span><small>WEATHER STUDIO</small></span>
+      </a>
+      <div class="nav-actions">
+        <div class="search" id="searchBox">
+          <span class="search-icon" id="searchIcon"></span>
+          <input id="cityInput" type="search" placeholder="Search city..." autocomplete="off" aria-label="Search for a city" aria-controls="results" aria-expanded="false">
+          <div class="results" id="results" hidden></div>
+        </div>
+        <button class="locate explore-button" id="exploreButton" type="button" title="Explore local options" aria-label="Explore local options" aria-haspopup="dialog">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
+        </button>
+        <button class="locate" id="locate" title="Use my location" aria-label="Use my location"></button>
+        <button class="locate notice-toggle" id="noticeToggle" type="button" title="Weather notices" aria-label="Weather notices" aria-controls="noticePanel" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+          <span id="noticeBadge" class="notice-badge" hidden aria-hidden="true"></span>
+        </button>
+        <div class="units" aria-label="Temperature units">
+          <button id="celsius" class="active" aria-pressed="true">°C</button>
+          <button id="fahrenheit" aria-pressed="false">°F</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" id="hero" aria-label="Current weather">
+      <div class="hero-photo" id="heroPhoto"></div>
+      <div class="hero-shade"></div>
+      <div class="particles" id="particles" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="live-dot"></span> LIVE CONDITIONS</div>
+        <div class="place-line"><span id="pin"></span><h1 id="place">New Delhi</h1></div>
+        <div id="localDate" class="local-date">Loading local weather…</div>
+        <div class="temperature" id="temperature">—°</div>
+        <div class="feels" id="feels">Fetching forecast</div>
+        <a class="moon-jump" href="#moonTitle"><span aria-hidden="true">☾</span> View Moon cycle <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="condition" id="condition"><span id="conditionIcon"></span><span id="conditionText">Loading</span></div>
+      <span class="photo-credit">Landscape imagery · Unsplash</span>
+    </section>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <section class="panel notice-panel notice-popover" aria-labelledby="noticeTitle" id="noticePanel" hidden>
+      <div class="section-head">
+        <div><div class="kicker">WEATHER SAFETY</div><h2 id="noticeTitle">Weather notices</h2></div>
+        <button class="notice-close" id="noticeClose" type="button" aria-label="Close weather notices">×</button>
+      </div>
+      <button class="notify-button" id="notifyButton" type="button">Enable notifications</button>
+      <p class="notice-area" id="noticeArea">Select a city to check local notices.</p>
+      <div id="noticeContent" aria-live="polite" role="status">Checking weather notices…</div>
+      <div id="noticeSources" class="notice-sources"></div>
+      <div id="emergencyContacts" class="emergency-contacts"></div>
+      <p class="notice-foot">Checks run while this page is open. Browser notifications require permission and may be delayed in background tabs.</p>
+      <details class="safety-guide">
+        <summary>Quick safety guide</summary>
+        <div class="safety-grid">
+          <div><h3>Tornado warning</h3><p>Move to a basement or small interior windowless room on the lowest floor of a sturdy building. Protect your head.</p></div>
+          <div><h3>Flooding</h3><p>Move to higher ground. Avoid walking or driving through floodwater.</p></div>
+          <div><h3>Lightning</h3><p>Go inside a sturdy building or enclosed hard-top vehicle when you hear thunder.</p></div>
+          <div><h3>Cyclone or hurricane</h3><p>Follow local evacuation orders. Stay in a sturdy shelter away from windows.</p></div>
+          <div><h3>Extreme heat</h3><p>Seek a cool place, drink water and reduce strenuous outdoor activity.</p></div>
+          <div><h3>Extreme cold</h3><p>Stay warm indoors where possible. Wear insulating layers when outside.</p></div>
+        </div>
+        <a href="https://www.ready.gov/" target="_blank" rel="noreferrer">More preparedness guidance</a>
+      </details>
+    </section>
+    <div class="dashboard">
+      <div class="left-column">
+        <section class="panel hourly">
+          <div class="section-head"><div><div class="kicker">NEXT HOURS</div><h2>Hourly forecast</h2></div><span class="tag">8 hours</span></div>
+          <div id="hourlyContent" class="hourly-content"></div>
+          <p id="hourlyNote" class="forecast-note">Local time · Rain percentages show chance of precipitation.</p>
+        </section>
+        <section class="panel uv-panel" aria-labelledby="uvTitle">
+          <div class="section-head">
+            <div><div class="kicker">SUN EXPOSURE</div><h2 id="uvTitle">UV by hour</h2></div>
+            <div class="uv-days" aria-label="UV forecast day">
+              <button id="uvToday" type="button" aria-pressed="true">Today</button>
+              <button id="uvTomorrow" type="button" aria-pressed="false">Tomorrow</button>
+            </div>
+          </div>
+          <div class="uv-summary">
+            <div class="uv-gauge" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle class="uv-ring-track" cx="60" cy="60" r="49"/>
+                <circle class="uv-ring" id="uvRing" cx="60" cy="60" r="49"/>
+              </svg>
+              <div class="uv-gauge-value"><strong id="uvValue">—</strong><span>UV index</span></div>
+            </div>
+            <div class="uv-explanation">
+              <div class="uv-time" id="uvTime">Loading UV forecast…</div>
+              <h3 id="uvLevel">UV level</h3>
+              <p id="uvAdvice"></p>
+            </div>
+          </div>
+          <div class="uv-chart" id="uvChart" aria-hidden="true"></div>
+          <div class="uv-axis" aria-hidden="true"><span>12 AM</span><span>3 AM</span><span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span></div>
+          <label class="uv-slider-label" for="uvHour">Explore an hour</label>
+          <input id="uvHour" class="uv-slider" type="range" min="0" max="23" value="0" aria-label="Local hour for UV forecast">
+          <div class="uv-scale" aria-label="UV index scale">
+            <span><i style="--scale:#5acb72"></i>Low 0–2</span>
+            <span><i style="--scale:#f4dc52"></i>Moderate 3–5</span>
+            <span><i style="--scale:#ff9b42"></i>High 6–7</span>
+            <span><i style="--scale:#f35252"></i>Very high 8–10</span>
+            <span><i style="--scale:#a983ff"></i>Extreme 11+</span>
+          </div>
+          <div class="uv-footer"><button id="uvNow" type="button">Return to now</button><a href="https://www.who.int/news-room/questions-and-answers/item/radiation-the-ultraviolet-%28uv%29-index/" target="_blank" rel="noreferrer">WHO UV guide ↗</a></div>
+        </section>
+        <section class="panel moon-panel" aria-labelledby="moonTitle">
+          <div class="section-head">
+            <div><div class="kicker">NIGHT SKY</div><h2 id="moonTitle">Moon cycle</h2></div>
+            <span class="tag" id="moonDate">Today</span>
+          </div>
+          <div class="moon-summary">
+            <div class="moon-art" id="moonArt" aria-hidden="true"></div>
+            <div class="moon-info">
+              <div class="moon-caption" id="moonMode">Current phase</div>
+              <h3 id="moonPhase">Calculating…</h3>
+              <p id="moonIllumination"></p>
+              <button class="moon-reset" id="moonReset" type="button" hidden>Return to current phase</button>
+            </div>
+          </div>
+          <div class="moon-cycle" id="moonCycle" role="group" aria-label="Select a Moon phase for information"></div>
+          <div class="moon-phase-info" id="moonPhaseInfo" aria-live="polite" hidden>
+            <h3 id="moonInfoTitle"></h3>
+            <p id="moonInfoText"></p>
+          </div>
+          <details class="moon-upcoming">
+            <summary><span>Next main phase</span><strong id="moonNextEvent"></strong></summary>
+            <div id="moonUpcoming" class="moon-events"></div>
+          </details>
+          <p class="forecast-note">Estimated phases · Dates use the selected location’s time zone. Moon drawings are schematic.</p>
+        </section>
+        <section class="details-section">
+          <div class="section-head"><div><div class="kicker">AT A GLANCE</div><h2>Weather details</h2></div></div>
+          <div class="details" id="details"></div>
+        </section>
+      </div>
+      <section class="panel weekly">
+        <div class="section-head"><div><div class="kicker">LOOKING AHEAD</div><h2>7-day forecast</h2></div></div>
+          <div id="weeklyContent"></div>
+          <p class="forecast-note">Daily low / high · Rain shows the maximum hourly chance.</p>
+      </section>
+    </div>
+    <section class="panel outfit-panel" aria-labelledby="outfitTitle">
+      <div class="section-head">
+        <div><div class="kicker">DAILY STYLE GUIDE</div><h2 id="outfitTitle">What to wear</h2></div>
+        <span class="tag">Right now</span>
+      </div>
+      <p class="outfit-intro" id="outfitIntro" role="status" aria-live="polite">Loading clothing suggestions…</p>
+      <div class="outfit-items" id="outfitItems"></div>
+      <p class="outfit-foot">Suggestions use the feels-like temperature and local weather. Adjust for your comfort and activity.</p>
+    </section>
+    <section class="panel allergy-panel" aria-labelledby="allergyTitle">
+      <div class="section-head">
+        <div><div class="kicker">AIR &amp; ALLERGENS</div><h2 id="allergyTitle">Allergy outlook</h2></div>
+        <span class="tag">Local forecast</span>
+      </div>
+      <div class="allergy-layout">
+        <div class="air-box">
+          <h3>Air and pollen</h3>
+          <p class="allergy-copy" id="airStatus" role="status" aria-live="polite">Loading local air data…</p>
+          <div id="airContent"></div>
+        </div>
+        <div>
+          <h3>Common allergy triggers</h3>
+          <p class="allergy-copy">An allergy happens when the immune system reacts to a normally harmless substance. Triggers vary from person to person.</p>
+          <div class="trigger-list">
+            <details><summary><span class="trigger-symbol">✿</span> Pollen</summary><p>Tree, grass and weed pollen can cause hay fever symptoms such as sneezing, a runny nose and itchy eyes.</p></details>
+            <details><summary><span class="trigger-symbol">⌂</span> Dust mites</summary><p>Proteins from tiny house dust mites can trigger symptoms. They often live in bedding, carpets and upholstered furniture.</p></details>
+            <details><summary><span class="trigger-symbol">◌</span> Mould</summary><p>Mould spores can trigger allergies, especially around damp areas, compost and decaying leaves.</p></details>
+            <details><summary><span class="trigger-symbol">♧</span> Pet dander</summary><p>Proteins in animal skin flakes, saliva and urine can cause allergic reactions in sensitive people.</p></details>
+          </div>
+        </div>
+      </div>
+      <div class="allergy-note">Air pollution can irritate airways and worsen symptoms. Individual reactions vary. For persistent symptoms, speak with a healthcare professional. <a href="https://www.nhs.uk/conditions/allergies/" target="_blank" rel="noreferrer">NHS allergy information</a></div>
+    </section>
+    <footer><span>Cirrus Weather Studio</span><span>Forecasts by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Air data by <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noreferrer">CAMS</a> · Photos via Unsplash</span></footer>
+  </main>
+  <dialog class="location-dialog" id="locationDialog" aria-labelledby="locationTitle">
+    <div class="explore-header">
+      <div><div class="kicker">LOCAL WEATHER</div><h2 id="locationTitle">Use your location</h2></div>
+      <button class="explore-close" id="locationClose" type="button" aria-label="Cancel location setup">×</button>
+    </div>
+    <p>With your permission, Cirrus uses your device location for local forecasts and alerts. Your coordinates are sent to Open-Meteo for weather and air data and to BigDataCloud to identify your city and country.</p>
+    <p>For supported countries, alert checks also use your coordinates with the US National Weather Service or the local Cirrus server for India’s NDMA feed. Tap the location button again after moving, or search for a city instead.</p>
+    <div class="location-actions">
+      <button id="locationCancel" class="notify-button" type="button">Cancel</button>
+      <button id="locationConfirm" class="location-confirm" type="button">Continue with location</button>
+    </div>
+  </dialog>
+  <dialog class="explore-dialog" id="exploreDialog" aria-labelledby="exploreTitle">
+    <div class="explore-inner">
+      <div class="explore-header">
+        <div><div class="kicker">LOCAL DISCOVERY</div><h2 id="exploreTitle">Explore nearby</h2></div>
+        <button id="exploreClose" class="explore-close" type="button" aria-label="Close explore">×</button>
+      </div>
+      <p class="explore-context" id="exploreContext"></p>
+      <div class="explore-tabs" aria-label="Explore categories">
+        <button id="essentialsTab" type="button" aria-pressed="true">Essentials</button>
+        <button id="placesTab" type="button" aria-pressed="false">Where to buy</button>
+      </div>
+      <div id="exploreContent" class="explore-content" aria-live="polite"></div>
+    </div>
+  </dialog>
+  <script src="notices.js?v=8"></script>
+  <script src="uv.js?v=7"></script>
+  <script src="moon.js?v=15"></script>
+  <script src="app.js?v=9"></script>
+  <script src="explore.js?v=7"></script>
+</body>
+</html>
